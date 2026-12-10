@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Feliz 5° Aniversario, Mi Reina ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes, Cormorant Garamond & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#050811',
+                        deepSky: '#0c1428',
+                        parchment: '#fbf5e6',
+                        parchmentDark: '#f2e6ca',
+                        bronzeGold: '#9a7328',
+                        shimmerGold: '#e6c16e',
+                        inkBrown: '#3b2b18',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background: radial-gradient(circle at 50% 25%, #0c1428 0%, #070b17 55%, #050811 100%);
+            color: #3b2b18;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Lienzo estelar de fondo en 60fps */
+        #skyCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Lienzo superior para chispas doradas y corazones flotantes */
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        /* Textura sutil de papel pergamino vintage */
+        .parchment-texture {
+            background-color: #fbf5e6;
+            background-image:
+                radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.7) 0%, transparent 55%),
+                radial-gradient(ellipse at bottom right, rgba(214, 189, 138, 0.28) 0%, transparent 60%),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(154, 115, 40, 0.025) 0px,
+                    rgba(154, 115, 40, 0.025) 1px,
+                    transparent 1px,
+                    transparent 28px
+                );
+        }
+
+        /* Pliegues horizontales de carta doblada en 3 partes */
+        .paper-crease {
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(130, 96, 38, 0.08) 15%,
+                rgba(92, 66, 22, 0.16) 50%,
+                rgba(130, 96, 38, 0.08) 85%,
+                transparent 100%
+            );
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+        }
+
+        /* ==================== ESCENA 3D DEL SOBRE CERRADO ==================== */
+        .envelope-stage {
+            perspective: 1400px;
+            transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .envelope-stage.hiding {
+            opacity: 0;
+            transform: translateY(110px) scale(0.92);
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: min(92vw, 460px);
+            aspect-ratio: 1.48 / 1;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 28px 45px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 28px rgba(230, 193, 110, 0.16));
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-6px) scale(1.015);
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #efe2c4 0%, #e1cfa6 100%);
+            border: 1.5px solid rgba(184, 142, 63, 0.55);
+            overflow: hidden;
+        }
+
+        /* Carta asomándose ligeramente dentro del sobre al abrirse */
+        .envelope-inner-sheet {
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            bottom: 8%;
+            height: 82%;
+            background: #fbf5e6;
+            border-radius: 8px;
+            border: 1px solid rgba(184, 142, 63, 0.35);
+            box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 14px;
+        }
+
+        .envelope-wrapper.opened .envelope-inner-sheet {
+            transform: translateY(-48%);
+        }
+
+        /* Solapas laterales e inferior del sobre */
+        .envelope-front-pocket {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            border-radius: 14px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        /* Solapa triangular superior con rotación 3D */
+        .envelope-top-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            z-index: 4;
+            transform-origin: top center;
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.38s;
+            filter: drop-shadow(0 6px 10px rgba(45, 30, 10, 0.25));
+            pointer-events: none;
+        }
+
+        .envelope-wrapper.opened .envelope-top-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Sello de lacre dorado en relieve */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            width: 96px;
+            height: 96px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 32% 28%, #f8df96 0%, #d4a644 45%, #9d711e 85%, #78520e 100%);
+            box-shadow:
+                0 8px 18px rgba(38, 24, 5, 0.52),
+                inset 0 2px 4px rgba(255, 250, 224, 0.85),
+                inset 0 -4px 8px rgba(95, 63, 10, 0.75);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+        }
+
+        .wax-seal::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(255, 244, 204, 0.65);
+            box-shadow: inset 0 1px 3px rgba(84, 54, 8, 0.5);
+        }
+
+        .envelope-wrapper.opened .wax-seal {
+            transform: translate(-50%, -50%) scale(1.35);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ==================== CARTA DESPLEGADA ==================== */
+        .letter-container {
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: opacity 0.9s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .letter-container.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Marco dorado con filigrana */
+        .gold-frame {
+            border: 1.5px solid rgba(176, 134, 54, 0.45);
+            box-shadow:
+                0 25px 70px rgba(0, 0, 0, 0.78),
+                0 0 40px rgba(230, 193, 110, 0.14),
+                inset 0 0 35px rgba(196, 155, 76, 0.12);
+        }
+
+        /* Tarjetas Polaroid */
+        .polaroid-card {
+            background: #fffdf8;
+            padding: 10px 10px 30px 10px;
+            border-radius: 4px;
+            box-shadow: 0 10px 24px rgba(59, 43, 24, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(184, 142, 63, 0.22);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            position: relative;
+        }
+
+        .polaroid-card:hover {
+            transform: translateY(-5px) rotate(0deg) scale(1.02) !important;
+            box-shadow: 0 16px 32px rgba(59, 43, 24, 0.26);
+            z-index: 10;
+        }
+
+        /* Cinta adhesiva washi tape translúcida */
+        .washi-tape {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 78px;
+            height: 22px;
+            background: rgba(226, 206, 163, 0.72);
+            backdrop-filter: blur(2px);
+            border-left: 1px dashed rgba(154, 115, 40, 0.28);
+            border-right: 1px dashed rgba(154, 115, 40, 0.28);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            z-index: 5;
+        }
+
+        /* Botones vintage dorados */
+        .vintage-btn {
+            background: linear-gradient(180deg, #fcf7ea 0%, #f1e3c4 100%);
+            border: 1px solid rgba(168, 126, 48, 0.48);
+            color: #4a3519;
+            box-shadow: 0 4px 12px rgba(82, 58, 20, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: all 0.25s ease;
+        }
+
+        .vintage-btn:hover {
+            border-color: #b4862e;
+            background: linear-gradient(180deg, #fffbf0 0%, #ebd7ac 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(154, 115, 40, 0.22);
+        }
+
+        .vintage-btn:active {
+            transform: scale(0.98);
+        }
+
+        .gold-cta-btn {
+            background: linear-gradient(135deg, #c6973c 0%, #e7c473 50%, #b58429 100%);
+            border: 1px solid #f7e1a6;
+            color: #2c1e0b;
+            box-shadow: 0 8px 22px rgba(181, 132, 41, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+            transition: all 0.28s ease;
+        }
+
+        .gold-cta-btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(181, 132, 41, 0.48);
+        }
+
+        /* Ecualizador animado para el botón Nuestra Melodía */
+        .eq-bar {
+            width: 3px;
+            height: 6px;
+            background-color: #9a7328;
+            border-radius: 2px;
+            transition: height 0.2s ease;
+        }
+        .playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s infinite ease-in-out; }
+        .playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s infinite ease-in-out 0.15s; }
+        .playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s infinite ease-in-out 0.3s; }
+        .playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s infinite ease-in-out 0.1s; }
+        .playing .eq-bar:nth-child(5) { animation: eqBounce 0.75s infinite ease-in-out 0.25s; }
+
+        @keyframes eqBounce {
+            0%, 100% { height: 5px; }
+            50% { height: 18px; }
+        }
+
+        /* Animación de entrada de modales */
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(16px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop {
+            animation: modalPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col items-center justify-center selection:bg-shimmerGold/30">
+
+    <!-- Fondo celestial con estrellas titilantes, constelaciones y astrolabio -->
+    <canvas id="skyCanvas"></canvas>
+
+    <!-- Efectos de partículas doradas y corazones flotantes -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- ==================== FASE 1: SOBRE CERRADO CON SELLO DE LACRE ==================== -->
+    <main id="envelopeScene" class="envelope-stage relative z-20 flex flex-col items-center justify-center min-h-screen w-full px-4 py-8">
+        
+        <div class="text-center mb-6 sm:mb-8">
+            <span class="inline-block text-[11px] sm:text-xs uppercase tracking-[0.28em] text-shimmerGold/85 font-medium mb-1">
+                Bajo el mismo cielo • 5 Años
+            </span>
+            <h1 class="font-script text-4xl sm:text-5xl text-[#fae8be] drop-shadow-[0_2px_12px_rgba(230,193,110,0.35)]">
+                Una carta para ti, Mi Reina
+            </h1>
+        </div>
+
+        <!-- Sobre 3D Vintage -->
+        <div id="envelopeBox" onclick="openEnvelopeSequence()" class="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir sobre de aniversario">
+            
+            <!-- Fondo interior del sobre -->
+            <div class="envelope-back">
+                <div class="absolute inset-2.5 rounded-lg border border-bronzeGold/25 pointer-events-none"></div>
+            </div>
+
+            <!-- Carta doblada que asoma al abrir -->
+            <div class="envelope-inner-sheet">
+                <span class="font-script text-2xl text-bronzeGold">Feliz 5° Aniversario</span>
+                <div class="w-24 h-[1px] bg-bronzeGold/35 mt-1"></div>
+            </div>
+
+            <!-- Bolsillo frontal SVG (solapas izquierda, derecha e inferior) -->
+            <div class="envelope-front-pocket">
+                <svg viewBox="0 0 460 310" preserveAspectRatio="none" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="leftFlapGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f3e6c8"/>
+                            <stop offset="100%" stop-color="#e5d3ab"/>
+                        </linearGradient>
+                        <linearGradient id="rightFlapGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#f3e6c8"/>
+                            <stop offset="100%" stop-color="#e5d3ab"/>
+                        </linearGradient>
+                        <linearGradient id="bottomFlapGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#f7edd6"/>
+                            <stop offset="100%" stop-color="#ead9b5"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Solapa izquierda -->
+                    <polygon points="0,0 235,165 0,310" fill="url(#leftFlapGrad)" stroke="rgba(168,126,48,0.28)" stroke-width="1"/>
+                    <!-- Solapa derecha -->
+                    <polygon points="460,0 225,165 460,310" fill="url(#rightFlapGrad)" stroke="rgba(168,126,48,0.28)" stroke-width="1"/>
+                    <!-- Solapa inferior -->
+                    <polygon points="0,310 230,148 460,310" fill="url(#bottomFlapGrad)" stroke="rgba(168,126,48,0.38)" stroke-width="1.2"/>
+                    <!-- Filigrana dorada sutil en el borde inferior -->
+                    <polyline points="14,302 230,158 446,302" fill="none" stroke="rgba(184,142,63,0.45)" stroke-width="1" stroke-dasharray="4 3"/>
+                </svg>
+            </div>
+
+            <!-- Solapa superior triangular que rota en 3D -->
+            <div class="envelope-top-flap">
+                <svg viewBox="0 0 460 180" preserveAspectRatio="none" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="topFlapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f9f0dc"/>
+                            <stop offset="100%" stop-color="#e6d3aa"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="0,0 460,0 230,175" fill="url(#topFlapGrad)" stroke="rgba(168,126,48,0.45)" stroke-width="1.2"/>
+                    <polyline points="16,6 230,164 444,6" fill="none" stroke="rgba(184,142,63,0.45)" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <!-- Sello de Lacre Dorado -->
+            <div id="waxSeal" class="wax-seal">
+                <!-- Emblema Loto / Estrella en SVG -->
+                <svg class="w-8 h-8 text-[#fff6d6] drop-shadow-[0_1px_2px_rgba(95,63,10,0.8)] mb-0.5" viewBox="0 0 36 36" fill="none">
+                    <path d="M18 4C18 4 21.5 11.5 21.5 16.5C21.5 19.5 19.8 21.5 18 21.5C16.2 21.5 14.5 19.5 14.5 16.5C14.5 11.5 18 4 18 4Z" fill="currentColor"/>
+                    <path d="M18 21.5C18 21.5 11.5 20.5 8 15.5C6.5 13.3 6.5 10.5 6.5 10.5C6.5 10.5 11.5 11.5 14.8 15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M18 21.5C18 21.5 24.5 20.5 28 15.5C29.5 13.3 29.5 10.5 29.5 10.5C29.5 10.5 24.5 11.5 21.2 15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M10 24.5C13 26.5 23 26.5 26 24.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="18" cy="29.5" r="1.5" fill="currentColor"/>
+                </svg>
+                <span class="text-[7.5px] font-semibold uppercase tracking-[0.14em] text-[#fff6d6] leading-tight text-center px-2 drop-shadow-[0_1px_1px_rgba(80,50,5,0.8)]">
+                    Para Mi Reina<br>• 5 Años •
+                </span>
+            </div>
+        </div>
+
+        <!-- Indicador pulsante para tocar la pantalla -->
+        <button onclick="openEnvelopeSequence()" class="mt-8 px-5 py-2.5 rounded-full bg-white/5 border border-shimmerGold/35 backdrop-blur-md text-shimmerGold text-xs sm:text-sm tracking-wide animate-pulse hover:bg-shimmerGold/15 transition">
+            Toca la pantalla para abrir tu carta ✨
+        </button>
+    </main>
+
+    <!-- ==================== FASE 2: CARTA DESPLEGADA DE 5° ANIVERSARIO ==================== -->
+    <section id="letterScene" class="letter-container hidden relative z-20 w-full max-w-2xl mx-auto px-3 sm:px-5 py-6 sm:py-10">
+        
+        <article class="parchment-texture gold-frame rounded-2xl sm:rounded-3xl p-5 sm:p-9 relative overflow-hidden">
+            
+            <!-- Ornamentos dorados en las 4 esquinas -->
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute top-2.5 left-2.5 pointer-events-none" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute top-2.5 right-2.5 pointer-events-none rotate-90" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute bottom-2.5 left-2.5 pointer-events-none -rotate-90" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute bottom-2.5 right-2.5 pointer-events-none rotate-180" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+
+            <!-- Marca de agua de rosa de los vientos en la esquina inferior derecha -->
+            <svg class="w-40 h-40 text-bronzeGold/[0.07] absolute -bottom-8 -right-8 pointer-events-none" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="1"/>
+                <circle cx="50" cy="50" r="36" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 2"/>
+                <polygon points="50,4 56,44 96,50 56,56 50,96 44,56 4,50 44,44" fill="currentColor"/>
+            </svg>
+
+            <!-- Encabezado de la Carta -->
+            <header class="text-center pt-2 pb-5">
+                <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-[#f3d88c] to-[#b6862c] text-[#fff8e1] shadow-md mb-2 border border-white/60">
+                    <span class="text-base">👑</span>
+                </div>
+                <h1 class="font-script text-4xl sm:text-6xl text-bronzeGold leading-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]">
+                    Feliz 5° Aniversario, Mi Reina
+                </h1>
+                <p class="font-serif italic text-base sm:text-xl text-inkBrown/80 mt-1">
+                    Cinco años escribiendo nuestra historia bajo el mismo cielo ✨
+                </p>
+            </header>
+
+            <!-- Pliegue horizontal 1 -->
+            <div class="paper-crease my-3"></div>
+
+            <!-- Galería 2x2 de Fotos Tipo Polaroid con Washi Tape -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7 my-6 px-1 sm:px-3">
+                
+                <!-- Polaroid 1 -->
+                <div class="polaroid-card -rotate-1 cursor-pointer" onclick="openPhotoModal(0)">
+                    <div class="washi-tape"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg0" src="IMG-20260905-WA0055.jpg" alt="Donde late nuestro corazón" class="w-full h-full object-cover" onerror="handleImageFallback(0)">
+                        <div id="photoFallback0" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">❤️</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">Donde late nuestro corazón</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(0)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        Donde late nuestro corazón
+                    </p>
+                </div>
+
+                <!-- Polaroid 2 -->
+                <div class="polaroid-card rotate-1 cursor-pointer" onclick="openPhotoModal(1)">
+                    <div class="washi-tape" style="transform: translateX(-50%) rotate(2.5deg);"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg1" src="IMG-20260905-WA0053.jpg" alt="Tu risa, mi lugar favorito" class="w-full h-full object-cover" onerror="handleImageFallback(1)">
+                        <div id="photoFallback1" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">✨</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">Tu risa, mi lugar favorito</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(1)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        Tu risa, mi lugar favorito
+                    </p>
+                </div>
+
+                <!-- Polaroid 3 -->
+                <div class="polaroid-card rotate-1 cursor-pointer" onclick="openPhotoModal(2)">
+                    <div class="washi-tape" style="transform: translateX(-50%) rotate(-1.5deg);"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg2" src="IMG-20260905-WA0041.jpg" alt="De la mano por siempre" class="w-full h-full object-cover" onerror="handleImageFallback(2)">
+                        <div id="photoFallback2" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">🤝</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">De la mano por siempre</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(2)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        De la mano por siempre
+                    </p>
+                </div>
+
+                <!-- Polaroid 4 -->
+                <div class="polaroid-card -rotate-1 cursor-pointer" onclick="openPhotoModal(3)">
+                    <div class="washi-tape" style="transform: translateX(-50%) rotate(1.8deg);"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg3" src="IMG-20260905-WA0044.jpg" alt="Aventuras inolvidables" class="w-full h-full object-cover" onerror="handleImageFallback(3)">
+                        <div id="photoFallback3" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">🌄</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">Aventuras inolvidables</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(3)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        Aventuras inolvidables
+                    </p>
+                </div>
+            </div>
+
+            <!-- Input oculto para cargar foto local en caso de fallback (permite elegir 1 o las 4 juntas) -->
+            <input type="file" id="localPhotoInput" accept="image/*" multiple class="hidden" onchange="handleLocalPhotoSelected(event)">
+
+            <!-- Pliegue horizontal 2 -->
+            <div class="paper-crease my-4"></div>
+
+            <!-- Mensaje Romántico Central -->
+            <div class="px-2 sm:px-6 py-3 text-center">
+                <p class="font-serif italic text-xl sm:text-2xl text-inkBrown leading-relaxed">
+                    “Mi reina, hoy cumplimos 5 años de caminar juntos de la mano. Gracias por cada risa, cada viaje, cada abrazo y por ser mi paz en medio de todo. Mirar al cielo y saber que eres mi estrella más brillante es mi mayor felicidad. Cinco años son apenas el comienzo de toda una vida a tu lado. Te amo con todo mi ser, hoy más que el primer día. ❤️”
+                </p>
+            </div>
+
+            <!-- Botones Interactivos dentro de la Carta -->
+            <div class="mt-6 pt-2 space-y-3 max-w-lg mx-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    
+                    <!-- Botón 1: Nuestra historia en números -->
+                    <button onclick="openModal('modalNumbers')" class="vintage-btn rounded-xl p-3.5 flex items-center gap-3 text-left">
+                        <span class="w-9 h-9 rounded-lg bg-bronzeGold/12 flex items-center justify-center text-lg shrink-0">✨</span>
+                        <div>
+                            <div class="text-xs sm:text-sm font-semibold text-inkBrown">Nuestra historia en números</div>
+                            <div class="text-[11px] text-inkBrown/70">1,826 días de amor • 5 años</div>
+                        </div>
+                    </button>
+
+                    <!-- Botón 2: Nuestra Melodía -->
+                    <button id="btnMelody" onclick="toggleMelody()" class="vintage-btn rounded-xl p-3.5 flex items-center justify-between text-left">
+                        <div class="flex items-center gap-3 min-w-0 pr-2">
+                            <span class="w-9 h-9 rounded-lg bg-bronzeGold/12 flex items-center justify-center text-lg shrink-0">🎵</span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-semibold text-inkBrown">Nuestra Melodía</div>
+                                <div id="melodySubtext" class="text-[11px] text-inkBrown/75 truncate">♪ A Dónde Vamos — Morat</div>
+                            </div>
+                        </div>
+                        <div id="eqVisualizer" class="flex items-end gap-0.5 h-5 pr-1 shrink-0">
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                        </div>
+                    </button>
+
+                </div>
+
+                <!-- Panel Integrado de YouTube (Estilo Dorado y Crema Vintage) -->
+                <div id="youtubePlayerPanel" class="hidden rounded-2xl bg-gradient-to-b from-[#fcf7ea] to-[#f1e3c4] border border-bronzeGold/45 p-3 sm:p-4 shadow-inner transition-all duration-300">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-bronzeGold animate-ping"></span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-bronzeGold">
+                                Morat — A Dónde Vamos
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="seekYoutubeTo(164)" class="px-2.5 py-1 rounded-lg bg-bronzeGold text-[#fff9ea] text-[10px] sm:text-[11px] font-medium hover:brightness-110 transition shadow-xs">
+                                ✨ 02:44 • Hoy somos la prueba...
+                            </button>
+                            <button type="button" onclick="seekYoutubeTo(0)" class="px-2.5 py-1 rounded-lg bg-white/85 border border-bronzeGold/35 text-inkBrown text-[10px] sm:text-[11px] font-medium hover:bg-white transition">
+                                00:00 • Completa
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Marco dorado del video oficial de YouTube -->
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-bronzeGold/50 bg-[#14100a] shadow-md">
+                        <div id="ytPlayerMount" class="w-full h-full"></div>
+
+                        <!-- Respaldo elegante si se abre localmente (file://) o YouTube bloquea el embed (Error 153) -->
+                        <div id="ytFallbackCard" class="hidden absolute inset-0 parchment-texture flex flex-col items-center justify-center p-4 text-center">
+                            <span class="text-2xl mb-1">🎶</span>
+                            <p class="font-serif italic text-base sm:text-lg text-inkBrown font-semibold leading-tight">
+                                Morat — A Dónde Vamos
+                            </p>
+                            <p id="ytFallbackReason" class="text-[11px] sm:text-xs text-inkBrown/75 mt-1 max-w-xs leading-snug">
+                                YouTube requiere abrir la página desde un enlace web (como GitHub Pages) para reproducir el video aquí dentro.
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+                                <a id="ytExternalLink" href="https://www.youtube.com/watch?v=TYrcdhots80&t=164s" target="_blank" rel="noopener noreferrer" class="gold-cta-btn px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+                                    <span>▶️</span>
+                                    <span id="ytExternalLabel">Escuchar en YouTube (02:44)</span>
+                                </a>
+                                <button type="button" onclick="toggleLocalAmbientLoop()" class="vintage-btn px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+                                    <span>🎵</span>
+                                    <span id="localChimeLabel">Melodía aquí</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fragmento de la letra destacado -->
+                    <div class="mt-3 pt-2.5 border-t border-bronzeGold/20 text-center px-1">
+                        <p class="font-serif italic text-sm sm:text-base text-inkBrown/90 leading-snug">
+                            “Hoy somos la prueba de que dos extraños, con algo de suerte, por más de mil años, se siguen diciendo: ¿A dónde vamos? ... Somos la prueba de que existe amor a primera vista.”
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botón 3: Promesa para los próximos años -->
+                <button onclick="triggerPromiseCelebration()" class="gold-cta-btn w-full rounded-xl py-3.5 px-5 font-semibold text-sm sm:text-base flex items-center justify-center gap-2">
+                    <span>❤️</span>
+                    <span>Promesa para los próximos años</span>
+                </button>
+            </div>
+
+        </article>
+    </section>
+
+    <!-- ==================== MODAL 1: NUESTRA HISTORIA EN NÚMEROS ==================== -->
+    <div id="modalNumbers" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="parchment-texture gold-frame animate-pop w-full max-w-md rounded-3xl p-6 sm:p-7 relative text-inkBrown max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modalNumbers')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-bronzeGold/15 hover:bg-bronzeGold/25 flex items-center justify-center text-inkBrown font-semibold transition">✕</button>
+
+            <div class="text-center mb-4">
+                <span class="text-[11px] uppercase tracking-[0.22em] text-bronzeGold font-semibold">5 Años Juntos</span>
+                <h2 class="font-script text-3xl sm:text-4xl text-bronzeGold mt-0.5">Nuestra Historia en Números</h2>
+            </div>
+
+            <!-- Cuadrícula de contadores -->
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-bronzeGold">5</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Años</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-bronzeGold">60</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Meses</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-inkBrown">1,826</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Días</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-inkBrown">43,824</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Horas</div>
+                </div>
+            </div>
+
+            <!-- Contador en vivo de segundos -->
+            <div class="p-3 rounded-2xl bg-gradient-to-r from-[#f6e8c8] to-[#efe0bd] border border-bronzeGold/40 text-center mb-4">
+                <div id="liveSecondsCount" class="font-serif text-xl sm:text-2xl font-bold text-bronzeGold">157,766,400</div>
+                <div class="text-[10px] uppercase tracking-widest text-inkBrown/75">Segundos latiendo juntos (y contando ✨)</div>
+            </div>
+
+            <!-- 5 Hitos -->
+            <div class="space-y-2 text-xs sm:text-sm">
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>🌟</span>
+                    <span><strong>1er Año:</strong> El comienzo de nuestra magia</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>🧭</span>
+                    <span><strong>2do Año:</strong> Descubriendo nuestro mundo</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>🌱</span>
+                    <span><strong>3er Año:</strong> Creciendo juntos cada día</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>💫</span>
+                    <span><strong>4to Año:</strong> Complicidad inquebrantable</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bronzeGold/15 border border-bronzeGold/40 flex items-center gap-2.5">
+                    <span>👑</span>
+                    <span><strong>5to Año:</strong> Nuestro universo entero</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: PROMESA PARA LOS PRÓXIMOS AÑOS ==================== -->
+    <div id="modalPromise" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="parchment-texture gold-frame animate-pop w-full max-w-md rounded-3xl p-6 sm:p-8 relative text-center text-inkBrown">
+            <button onclick="closeModal('modalPromise')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-bronzeGold/15 hover:bg-bronzeGold/25 flex items-center justify-center text-inkBrown font-semibold transition">✕</button>
+
+            <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-gradient-to-br from-[#f3d88c] to-[#b6862c] flex items-center justify-center text-2xl shadow-md border border-white/70">
+                💍
+            </div>
+
+            <span class="text-[11px] uppercase tracking-[0.24em] text-bronzeGold font-semibold">Voto Estelar</span>
+            <h2 class="font-script text-3xl sm:text-4xl text-bronzeGold mt-1 mb-3">
+                Mi Promesa Contigo
+            </h2>
+
+            <p class="font-serif italic text-lg sm:text-xl text-inkBrown leading-relaxed mb-6">
+                “Prometo seguir tomándote de la mano en cada aventura, celebrar cada uno de tus sueños como míos, cuidarte en los días nublados y amarte bajo cada cielo que nos quede por recorrer. Estos 5 años son solo el prólogo de nuestra eternidad, Mi Reina.”
+            </p>
+
+            <button onclick="replayEnvelopeOpening()" class="vintage-btn w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+                <span>✉️</span>
+                <span>Cerrar sobre de nuevo</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: LIGHTBOX DE RECUERDO POLAROID ==================== -->
+    <div id="modalPhoto" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="parchment-texture gold-frame animate-pop w-full max-w-md rounded-2xl p-4 sm:p-5 relative text-center text-inkBrown">
+            <button onclick="closeModal('modalPhoto')" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-shimmerGold text-midnight font-bold shadow-lg flex items-center justify-center hover:scale-105 transition">✕</button>
+
+            <div class="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#efe4cc] mb-3 border border-bronzeGold/30">
+                <img id="lightboxImg" src="" alt="Recuerdo" class="w-full h-full object-cover">
+            </div>
+
+            <h3 id="lightboxTitle" class="font-script text-3xl text-bronzeGold">Título</h3>
+            <p id="lightboxNote" class="font-serif italic text-base sm:text-lg text-inkBrown/85 mt-1 px-2"></p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. FONDO CELESTIAL ANIMADO (ESTRELLAS, CONSTELACIONES, ESTRELLAS FUGACES Y ASTROLABIO)
+         * ============================================================================
+         */
+        const skyCanvas = document.getElementById('skyCanvas');
+        const skyCtx = skyCanvas.getContext('2d');
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
+
+        let w = window.innerWidth;
+        let h = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        let stars = [];
+        let shootingStars = [];
+        let fxParticles = [];
+        let skyTime = 0;
+
+        // Constelaciones decorativas en los bordes
+        const BG_CONSTELLATIONS = [
+            { pts: [[0.08, 0.14], [0.14, 0.11], [0.19, 0.16], [0.15, 0.22], [0.09, 0.20]], lines: [[0,1],[1,2],[2,3],[3,4],[4,0]] },
+            { pts: [[0.84, 0.12], [0.90, 0.16], [0.95, 0.13], [0.91, 0.23], [0.85, 0.21]], lines: [[0,1],[1,2],[1,3],[3,4]] },
+            { pts: [[0.06, 0.72], [0.12, 0.68], [0.16, 0.75], [0.10, 0.81]], lines: [[0,1],[1,2],[2,3],[3,0]] },
+            { pts: [[0.86, 0.66], [0.92, 0.62], [0.96, 0.70], [0.89, 0.75]], lines: [[0,1],[1,2],[2,3]] }
+        ];
+
+        function resizeCanvases() {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            [skyCanvas, fxCanvas].forEach(c => {
+                c.width = Math.floor(w * dpr);
+                c.height = Math.floor(h * dpr);
+                c.style.width = w + 'px';
+                c.style.height = h + 'px';
+            });
+
+            skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function initSkyStars() {
+            stars = [];
+            const count = Math.min(220, Math.floor((w * h) / 6500));
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 0.5 + Math.random() * 1.5,
+                    alpha: 0.25 + Math.random() * 0.75,
+                    speed: 1.2 + Math.random() * 2.5,
+                    phase: Math.random() * Math.PI * 2,
+                    gold: Math.random() > 0.72
+                });
+            }
+        }
+
+        function drawAstrolabeCompass(ctx, cx, cy, radius, rotation) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            ctx.strokeStyle = 'rgba(230, 193, 110, 0.14)';
+            ctx.fillStyle = 'rgba(230, 193, 110, 0.18)';
+            ctx.lineWidth = 1;
+
+            // Anillos concéntricos
+            [1, 0.92, 0.76, 0.52].forEach((f, idx) => {
+                ctx.beginPath();
+                if (idx === 2) ctx.setLineDash([4, 4]);
+                else ctx.setLineDash([]);
+                ctx.arc(0, 0, radius * f, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+            ctx.setLineDash([]);
+
+            // Marcas de grados
+            for (let a = 0; a < 360; a += 10) {
+                const rad = (a * Math.PI) / 180;
+                const r1 = radius * 0.92;
+                const r2 = a % 30 === 0 ? radius : radius * 0.96;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(rad) * r1, Math.sin(rad) * r1);
+                ctx.lineTo(Math.cos(rad) * r2, Math.sin(rad) * r2);
+                ctx.stroke();
+            }
+
+            // Estrella de 8 puntas interior
+            ctx.beginPath();
+            for (let i = 0; i < 16; i++) {
+                const rad = (i * Math.PI) / 8;
+                const r = i % 2 === 0 ? radius * 0.74 : radius * 0.18;
+                const px = Math.cos(rad) * r;
+                const py = Math.sin(rad) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function spawnShootingStar() {
+            const sx = w * (0.1 + Math.random() * 0.8);
+            const sy = h * (0.05 + Math.random() * 0.35);
+            const angle = Math.PI * 0.2 + Math.random() * 0.25;
+            const speed = 7 + Math.random() * 5;
+            shootingStars.push({
+                x: sx,
+                y: sy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                len: 70 + Math.random() * 60,
+                life: 1.0,
+                decay: 0.016
+            });
+        }
+
+        function renderSky(dt) {
+            skyTime += dt;
+            skyCtx.clearRect(0, 0, w, h);
+
+            // Brillo sutil de Vía Láctea diagonal
+            const mwGrad = skyCtx.createLinearGradient(0, h, w, 0);
+            mwGrad.addColorStop(0, 'rgba(230, 193, 110, 0.04)');
+            mwGrad.addColorStop(0.5, 'rgba(42, 66, 122, 0.09)');
+            mwGrad.addColorStop(1, 'rgba(230, 193, 110, 0.03)');
+            skyCtx.fillStyle = mwGrad;
+            skyCtx.fillRect(0, 0, w, h);
+
+            // Astrolabios rotando suavemente en esquinas opuestas
+            const astroR = Math.min(w, h) * 0.26;
+            drawAstrolabeCompass(skyCtx, w * 0.94, h * 0.92, astroR, skyTime * 0.04);
+            drawAstrolabeCompass(skyCtx, w * 0.06, h * 0.08, astroR * 0.72, -skyTime * 0.03);
+
+            // Constelaciones decorativas
+            BG_CONSTELLATIONS.forEach(c => {
+                skyCtx.strokeStyle = 'rgba(230, 193, 110, 0.22)';
+                skyCtx.lineWidth = 0.9;
+                c.lines.forEach(([i1, i2]) => {
+                    skyCtx.beginPath();
+                    skyCtx.moveTo(c.pts[i1][0] * w, c.pts[i1][1] * h);
+                    skyCtx.lineTo(c.pts[i2][0] * w, c.pts[i2][1] * h);
+                    skyCtx.stroke();
+                });
+
+                c.pts.forEach(([nx, ny]) => {
+                    const px = nx * w;
+                    const py = ny * h;
+                    skyCtx.fillStyle = '#fae8be';
+                    skyCtx.beginPath();
+                    skyCtx.arc(px, py, 2, 0, Math.PI * 2);
+                    skyCtx.fill();
+                });
+            });
+
+            // Estrellas titilantes
+            stars.forEach(s => {
+                const twinkle = 0.65 + 0.35 * Math.sin(skyTime * s.speed + s.phase);
+                skyCtx.globalAlpha = s.alpha * twinkle;
+                skyCtx.fillStyle = s.gold ? '#f6dca0' : '#ffffff';
+                skyCtx.beginPath();
+                skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                skyCtx.fill();
+            });
+            skyCtx.globalAlpha = 1;
+
+            // Estrellas fugaces
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const st = shootingStars[i];
+                st.x += st.vx;
+                st.y += st.vy;
+                st.life -= st.decay;
+                if (st.life <= 0) {
+                    shootingStars.splice(i, 1);
+                    continue;
+                }
+                const mag = Math.hypot(st.vx, st.vy);
+                const tx = st.x - (st.vx / mag) * st.len;
+                const ty = st.y - (st.vy / mag) * st.len;
+
+                const grad = skyCtx.createLinearGradient(st.x, st.y, tx, ty);
+                grad.addColorStop(0, `rgba(255, 250, 230, ${st.life})`);
+                grad.addColorStop(1, 'rgba(230, 193, 110, 0)');
+                skyCtx.strokeStyle = grad;
+                skyCtx.lineWidth = 2;
+                skyCtx.beginPath();
+                skyCtx.moveTo(st.x, st.y);
+                skyCtx.lineTo(tx, ty);
+                skyCtx.stroke();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 2. PARTÍCULAS DE CHISPAS DORADAS Y CORAZONES FLOTANTES
+         * ============================================================================
+         */
+        function spawnGoldenSparkles(cx, cy, count = 55) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1.5 + Math.random() * 5.5;
+                fxParticles.push({
+                    type: 'star',
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    size: 2 + Math.random() * 3.5,
+                    life: 1.0,
+                    decay: 0.013 + Math.random() * 0.012,
+                    color: Math.random() > 0.3 ? '#f4d37e' : '#ffffff'
+                });
+            }
+        }
+
+        function spawnCelebrationHeartsAndStars() {
+            for (let i = 0; i < 38; i++) {
+                const isHeart = i % 2 === 0;
+                fxParticles.push({
+                    type: isHeart ? 'heart' : 'star',
+                    x: w * (0.1 + Math.random() * 0.8),
+                    y: h * (0.55 + Math.random() * 0.35),
+                    vx: (Math.random() - 0.5) * 2.4,
+                    vy: -(2.2 + Math.random() * 3.5),
+                    size: isHeart ? (12 + Math.random() * 10) : (3 + Math.random() * 3),
+                    life: 1.0,
+                    decay: 0.008 + Math.random() * 0.006,
+                    color: isHeart ? '#d64550' : '#f4d37e',
+                    wobble: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawHeartShape(ctx, x, y, size) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.3, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.3, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderFxParticles() {
+            fxCtx.clearRect(0, 0, w, h);
+            for (let i = fxParticles.length - 1; i >= 0; i--) {
+                const p = fxParticles[i];
+                p.x += p.vx + (p.type === 'heart' ? Math.sin(skyTime * 4 + p.wobble) * 0.6 : 0);
+                p.y += p.vy;
+                if (p.type === 'star') {
+                    p.vx *= 0.97;
+                    p.vy *= 0.97;
+                }
+                p.life -= p.decay;
+
+                if (p.life <= 0) {
+                    fxParticles.splice(i, 1);
+                    continue;
+                }
+
+                fxCtx.globalAlpha = Math.max(0, p.life);
+                fxCtx.fillStyle = p.color;
+
+                if (p.type === 'heart') {
+                    drawHeartShape(fxCtx, p.x, p.y, p.size);
+                } else {
+                    fxCtx.beginPath();
+                    fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    fxCtx.fill();
+                }
+            }
+            fxCtx.globalAlpha = 1;
+        }
+
+        // Bucle principal de animación
+        let lastTs = 0;
+        let meteorClock = 0;
+        function mainLoop(ts) {
+            const dt = (ts - lastTs) / 1000 || 0.016;
+            lastTs = ts;
+
+            meteorClock += dt;
+            if (meteorClock > 5.5) {
+                meteorClock = 0;
+                spawnShootingStar();
+            }
+
+            renderSky(dt);
+            renderFxParticles();
+            requestAnimationFrame(mainLoop);
+        }
+
+        /**
+         * ============================================================================
+         * 3. SECUENCIA MULTI-ETAPA DE APERTURA DEL SOBRE EN 3D
+         * ============================================================================
+         */
+        let isEnvelopeOpening = false;
+
+        function playRomanticChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // Acorde mágico Cmaj9
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const start = ctx.currentTime + idx * 0.085;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.045, start + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 1.55);
+                });
+            } catch (e) {
+                // Silenciar si el navegador bloquea el audio inicial
+            }
+        }
+
+        function openEnvelopeSequence() {
+            if (isEnvelopeOpening) return;
+            isEnvelopeOpening = true;
+
+            const envelopeBox = document.getElementById('envelopeBox');
+            const envelopeScene = document.getElementById('envelopeScene');
+            const letterScene = document.getElementById('letterScene');
+            const seal = document.getElementById('waxSeal');
+
+            // Etapa A: Explosión de chispas doradas desde el sello de lacre
+            const rect = seal.getBoundingClientRect();
+            spawnGoldenSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 70);
+            playRomanticChime();
+
+            // Etapa B: Rotación 3D de la solapa triangular superior
+            envelopeBox.classList.add('opened');
+
+            // Etapa C: El sobre se desvanece hacia abajo y la carta desplegada aparece
+            setTimeout(() => {
+                envelopeScene.classList.add('hiding');
+            }, 680);
+
+            setTimeout(() => {
+                envelopeScene.classList.add('hidden');
+                letterScene.classList.remove('hidden');
+                // Forzar reflow para transición suave
+                void letterScene.offsetWidth;
+                letterScene.classList.add('visible');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1150);
+        }
+
+        function replayEnvelopeOpening() {
+            closeModal('modalPromise');
+            const envelopeBox = document.getElementById('envelopeBox');
+            const envelopeScene = document.getElementById('envelopeScene');
+            const letterScene = document.getElementById('letterScene');
+
+            letterScene.classList.remove('visible');
+            setTimeout(() => {
+                letterScene.classList.add('hidden');
+                envelopeBox.classList.remove('opened');
+                envelopeScene.classList.remove('hidden', 'hiding');
+                isEnvelopeOpening = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 450);
+        }
+
+        /**
+         * ============================================================================
+         * 4. GALERÍA POLAROID, FALLBACK ELEGANTE, MODALES Y LIGHTBOX
+         * ============================================================================
+         */
+        const POLAROID_MEMORIES = [
+            {
+                src: 'IMG-20260905-WA0055.jpg',
+                title: 'Donde late nuestro corazón',
+                note: 'Un abrazo suspendido en el aire que resume estos 5 años: tú eres mi lugar seguro y mi mayor alegría.'
+            },
+            {
+                src: 'IMG-20260905-WA0053.jpg',
+                title: 'Tu risa, mi lugar favorito',
+                note: 'Verte sonreír así hace que cualquier día valga la pena. Gracias por iluminar mi mundo con tu alegría.'
+            },
+            {
+                src: 'IMG-20260905-WA0041.jpg',
+                title: 'De la mano por siempre',
+                note: 'Caminando juntos paso a paso, disfrutando cada instante como si fuera el primer día.'
+            },
+            {
+                src: 'IMG-20260905-WA0044.jpg',
+                title: 'Aventuras inolvidables',
+                note: 'Contigo hasta lo más alto: cinco años de viajes, locuras y recuerdos que llevaré siempre en el alma.'
+            }
+        ];
+
+        let activeUploadIndex = 0;
+
+        function handleImageFallback(index) {
+            const img = document.getElementById(`photoImg${index}`);
+            const fallback = document.getElementById(`photoFallback${index}`);
+            if (img) img.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+        }
+
+        function triggerPhotoUpload(index) {
+            activeUploadIndex = index;
+            const input = document.getElementById('localPhotoInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleLocalPhotoSelected(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            const maxSlots = Math.min(files.length, 4);
+            for (let offset = 0; offset < maxSlots; offset++) {
+                const targetIdx = (activeUploadIndex + offset) % 4;
+                const file = files[offset];
+                const objectUrl = URL.createObjectURL(file);
+
+                POLAROID_MEMORIES[targetIdx].src = objectUrl;
+                const img = document.getElementById(`photoImg${targetIdx}`);
+                const fallback = document.getElementById(`photoFallback${targetIdx}`);
+                if (img) {
+                    img.src = objectUrl;
+                    img.classList.remove('hidden');
+                }
+                if (fallback) {
+                    fallback.classList.add('hidden');
+                }
+            }
+        }
+
+        function openPhotoModal(index) {
+            const memory = POLAROID_MEMORIES[index];
+            if (!memory) return;
+            const fallback = document.getElementById(`photoFallback${index}`);
+            if (fallback && !fallback.classList.contains('hidden')) {
+                triggerPhotoUpload(index);
+                return;
+            }
+            document.getElementById('lightboxImg').src = memory.src;
+            document.getElementById('lightboxTitle').textContent = memory.title;
+            document.getElementById('lightboxNote').textContent = memory.note;
+            openModal('modalPhoto');
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function triggerPromiseCelebration() {
+            spawnCelebrationHeartsAndStars();
+            playRomanticChime();
+            openModal('modalPromise');
+        }
+
+        // Reproductor Oficial de YouTube ("Morat - A Dónde Vamos") con política Referrer y respaldo local
+        const YT_PRIMARY_ID = 'TYrcdhots80';
+        const YT_FALLBACK_ID = 'uF2HpvtoK6M';
+        const YT_SPECIAL_START = 164; // 02:44 -> "Hoy somos la prueba de que dos extraños..."
+        const IS_LOCAL_FILE = window.location.protocol === 'file:';
+
+        let ytPlayer = null;
+        let ytApiReady = false;
+        let ytHasFallbackTried = false;
+        let isMelodyPanelOpen = false;
+        let pendingAutoPlay = false;
+        let localAmbientTimer = null;
+        let localAmbientStep = 0;
+
+        // Cargar API oficial de YouTube IFrame solo en entornos HTTP/HTTPS para evitar Error 153 en file://
+        (function loadYouTubeIframeAPI() {
+            if (IS_LOCAL_FILE) return;
+            if (window.YT && window.YT.Player) {
+                ytApiReady = true;
+                return;
+            }
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        })();
+
+        window.onYouTubeIframeAPIReady = function () {
+            ytApiReady = true;
+            if (isMelodyPanelOpen && !ytPlayer && !IS_LOCAL_FILE) {
+                initYouTubePlayer(YT_PRIMARY_ID, YT_SPECIAL_START, pendingAutoPlay);
+            }
+        };
+
+        function showYouTubeFallback(customReason) {
+            const card = document.getElementById('ytFallbackCard');
+            const reasonEl = document.getElementById('ytFallbackReason');
+            if (reasonEl && customReason) {
+                reasonEl.textContent = customReason;
+            }
+            if (card) {
+                card.classList.remove('hidden');
+            }
+        }
+
+        function hideYouTubeFallback() {
+            const card = document.getElementById('ytFallbackCard');
+            if (card) {
+                card.classList.add('hidden');
+            }
+        }
+
+        function applyIframeReferrerPolicy() {
+            const iframe = document.querySelector('#ytPlayerMount iframe, iframe#ytPlayerMount');
+            if (iframe) {
+                iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            }
+        }
+
+        function initYouTubePlayer(videoId, startSeconds = YT_SPECIAL_START, autoPlay = true) {
+            const mount = document.getElementById('ytPlayerMount');
+            if (!mount) return;
+
+            // Si se abrió con doble clic desde archivo local (file://), evitar el Error 153 de YouTube
+            if (IS_LOCAL_FILE) {
+                showYouTubeFallback('Abriste el archivo directo desde tu carpeta (file://). Al subirlo a GitHub Pages sonará aquí mismo; mientras tanto puedes abrirlo directo en YouTube:');
+                return;
+            }
+
+            hideYouTubeFallback();
+
+            if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+                ytPlayer.destroy();
+                ytPlayer = null;
+            }
+
+            // Respaldo con iframe estándar y referrerpolicy explícito si la API aún está cargando
+            if (!window.YT || !window.YT.Player) {
+                mount.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${videoId}?start=${startSeconds}&autoplay=${autoPlay ? 1 : 0}&rel=0" title="Morat - A Dónde Vamos" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                updateMelodyUIState(autoPlay);
+                return;
+            }
+
+            const playerVars = {
+                start: startSeconds,
+                autoplay: autoPlay ? 1 : 0,
+                rel: 0,
+                modestbranding: 1,
+                playsinline: 1
+            };
+            if (window.location.origin && window.location.origin.startsWith('http')) {
+                playerVars.origin = window.location.origin;
+            }
+
+            ytPlayer = new YT.Player('ytPlayerMount', {
+                videoId: videoId,
+                playerVars: playerVars,
+                events: {
+                    onReady: function (event) {
+                        applyIframeReferrerPolicy();
+                        if (autoPlay) {
+                            event.target.seekTo(startSeconds, true);
+                            event.target.playVideo();
+                        }
+                    },
+                    onStateChange: function (event) {
+                        const isPlaying = event.data === YT.PlayerState.PLAYING;
+                        updateMelodyUIState(isPlaying);
+                    },
+                    onError: function (event) {
+                        // Respaldo automático si el video principal da Error 153 o restringe inserción
+                        if (!ytHasFallbackTried && event.data !== 153) {
+                            ytHasFallbackTried = true;
+                            initYouTubePlayer(YT_FALLBACK_ID, startSeconds, true);
+                        } else {
+                            updateMelodyUIState(false);
+                            showYouTubeFallback('Tu navegador o red restringió el reproductor incrustado de YouTube (Error ' + event.data + '). Ábrelo directamente aquí:');
+                        }
+                    }
+                }
+            });
+
+            setTimeout(applyIframeReferrerPolicy, 150);
+        }
+
+        function updateMelodyUIState(isPlaying) {
+            const btn = document.getElementById('btnMelody');
+            const sub = document.getElementById('melodySubtext');
+            if (isPlaying) {
+                btn.classList.add('playing');
+                sub.textContent = '♪ Sonando: A Dónde Vamos — Morat';
+            } else {
+                btn.classList.remove('playing');
+                sub.textContent = '♪ A Dónde Vamos — Morat';
+            }
+        }
+
+        function seekYoutubeTo(seconds) {
+            const extLink = document.getElementById('ytExternalLink');
+            const extLabel = document.getElementById('ytExternalLabel');
+            if (extLink) {
+                extLink.href = `https://www.youtube.com/watch?v=${YT_PRIMARY_ID}&t=${seconds}s`;
+            }
+            if (extLabel) {
+                extLabel.textContent = seconds > 0 ? 'Escuchar en YouTube (02:44)' : 'Escuchar completa en YouTube';
+            }
+
+            if (IS_LOCAL_FILE) {
+                showYouTubeFallback();
+                return;
+            }
+
+            if (!ytPlayer) {
+                initYouTubePlayer(ytHasFallbackTried ? YT_FALLBACK_ID : YT_PRIMARY_ID, seconds, true);
+                return;
+            }
+            if (typeof ytPlayer.seekTo === 'function') {
+                ytPlayer.seekTo(seconds, true);
+                ytPlayer.playVideo();
+                updateMelodyUIState(true);
+            }
+        }
+
+        function toggleLocalAmbientLoop() {
+            const label = document.getElementById('localChimeLabel');
+            if (localAmbientTimer) {
+                clearInterval(localAmbientTimer);
+                localAmbientTimer = null;
+                if (label) label.textContent = 'Melodía aquí';
+                updateMelodyUIState(false);
+                return;
+            }
+
+            const notes = [698.46, 880.00, 1046.50, 1318.51, 1046.50, 987.77, 783.99, 659.25];
+            const playStep = () => {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[localAmbientStep % notes.length], ctx.currentTime);
+                    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.75);
+                    localAmbientStep++;
+                } catch (e) {}
+            };
+
+            playStep();
+            localAmbientTimer = setInterval(playStep, 480);
+            if (label) label.textContent = 'Pausar melodía';
+            updateMelodyUIState(true);
+        }
+
+        function toggleMelody() {
+            const panel = document.getElementById('youtubePlayerPanel');
+            isMelodyPanelOpen = !isMelodyPanelOpen;
+
+            if (isMelodyPanelOpen) {
+                panel.classList.remove('hidden');
+                pendingAutoPlay = true;
+
+                if (!ytPlayer) {
+                    initYouTubePlayer(YT_PRIMARY_ID, YT_SPECIAL_START, true);
+                } else if (typeof ytPlayer.playVideo === 'function') {
+                    ytPlayer.playVideo();
+                }
+            } else {
+                panel.classList.add('hidden');
+                pendingAutoPlay = false;
+                if (localAmbientTimer) {
+                    clearInterval(localAmbientTimer);
+                    localAmbientTimer = null;
+                    const label = document.getElementById('localChimeLabel');
+                    if (label) label.textContent = 'Melodía aquí';
+                }
+                if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                    ytPlayer.pauseVideo();
+                }
+                updateMelodyUIState(false);
+            }
+        }
+
+        // Permitir abrir con tecla Enter o Espacio en el sobre
+        document.getElementById('envelopeBox').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelopeSequence();
+            }
+        });
+
+        // Cerrar modales al tocar fuera de la tarjeta
+        ['modalNumbers', 'modalPromise', 'modalPhoto'].forEach(id => {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal(id);
+                });
+            }
+        });
+
+        // Contador en vivo de segundos latiendo juntos (base 5 años = 157,766,400 s)
+        let extraSeconds = 0;
+        setInterval(() => {
+            extraSeconds++;
+            const el = document.getElementById('liveSecondsCount');
+            if (el) {
+                el.textContent = (157766400 + extraSeconds).toLocaleString('es-CO');
+            }
+        }, 1000);
+
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initSkyStars();
+        });
+
+        window.onload = function () {
+            resizeCanvases();
+            initSkyStars();
+            setTimeout(spawnShootingStar, 900);
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
